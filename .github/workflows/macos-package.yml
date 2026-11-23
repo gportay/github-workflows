@@ -1,0 +1,53 @@
+name: Deploy macOS package to GitHub Release
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: macos-26
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install dependencies
+      run: |
+        brew install gnupg
+    - name: Setup GPG
+      env:
+        GPG_PRIVATE_KEY: ${{ secrets.PGP_PRIVATE_KEY_BLOCK }}
+      run: |
+        echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+    - name: Build package
+      run: |
+        ver="$(make version)"
+        # Build a universal binary for both Apple Silicon and Intel Macs
+        make CFLAGS="-O2 -arch arm64 -arch x86_64"
+        make test
+        make DESTDIR="$PWD/root" PREFIX=/usr/local install
+        pkgbuild --root root \
+                 --identifier "io.github.${{ github.repository_owner }}.${{ github.event.repository.name }}-helloworld" \
+                 --version "$ver" \
+                 --install-location / \
+                 "${{ github.event.repository.name }}-helloworld-$ver.pkg"
+    - name: Sign package
+      env:
+        GPG_PRIVATE_KEY_PASSPHRASE: ${{ secrets.PGP_PRIVATE_KEY_PASSPHRASE }}
+      run: |
+        for i in ${{ github.event.repository.name }}*.pkg; do echo "$GPG_PRIVATE_KEY_PASSPHRASE" | gpg --batch --pinentry-mode=loopback --passphrase-fd=0 --detach-sign --no-armor "$i"; done
+    - name: Lint package
+      run: |
+        lipo root/usr/local/bin/helloworld -verify_arch arm64 x86_64
+        for i in ${{ github.event.repository.name }}*.pkg; do pkgutil --payload-files "$i"; done
+    - name: Create release
+      uses: softprops/action-gh-release@v2
+      if: github.ref_type == 'tag'
+      with:
+        files: |
+          ${{ github.event.repository.name }}*.pkg
+          ${{ github.event.repository.name }}*.sig
