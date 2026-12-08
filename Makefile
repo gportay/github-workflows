@@ -27,7 +27,7 @@ mostlyclean:
 
 .PHONY: clean
 clean: mostlyclean
-	$(MAKE) -C doc clean
+	-$(MAKE) -C doc clean
 	rm -f debian/files debian/debhelper-build-stamp debian/*.substvars \
 	   -R debian/.debhelper/ debian/tmp/ \
 	      debian/github-workflows-helloworld/
