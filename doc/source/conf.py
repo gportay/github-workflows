@@ -9,7 +9,7 @@
 project = 'github-workflows'
 copyright = '2026, Gaël PORTAY'
 author = 'Gaël PORTAY'
-release = '11'
+release = '12'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
