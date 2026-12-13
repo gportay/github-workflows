@@ -1,5 +1,3 @@
-# Copyright (c) 2026 Gaël PORTAY
-# SPDX-License-Identifier: Unlicense
 class GithubWorkflowsHelloworld < Formula
   desc "Hello, World! From GitHub, and elsewhere"
   homepage "https://github.com/gportay/github-workflows"
