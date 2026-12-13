@@ -1,5 +1,5 @@
 Name:           github-workflows
-Version:        12
+Version:        13
 Release:        1
 Summary:        My Github Workflows Experimentations
 
@@ -41,6 +41,8 @@ From GitHub, and elsewhere.
 
 
 %changelog
+* Sun Dec 13 2026 Gaël PORTAY <gael.portay@gmail.com> - 13
+- New release.
 * Sun Dec 13 2026 Gaël PORTAY <gael.portay@gmail.com> - 12
 - New release.
 * Sun Jan 11 2026 Gaël PORTAY <gael.portay@gmail.com> - 11
