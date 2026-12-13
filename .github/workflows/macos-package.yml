@@ -44,6 +44,13 @@ jobs:
       run: |
         lipo root/usr/local/bin/helloworld -verify_arch arm64 x86_64
         for i in ${{ github.event.repository.name }}*.pkg; do pkgutil --payload-files "$i"; done
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ github.event.repository.name }}-macos
+        path: |
+          ${{ github.event.repository.name }}*.pkg
+          ${{ github.event.repository.name }}*.sig
     - name: Create release
       uses: softprops/action-gh-release@v2
       if: github.ref_type == 'tag'
