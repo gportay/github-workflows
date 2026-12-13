@@ -34,8 +34,6 @@ jobs:
       run: |
         echo "$GPG_PRIVATE_KEY" | gpg --batch --import
     - name: Build package
-      env:
-        GPG_PRIVATE_KEY_PASSPHRASE: ${{ secrets.PGP_PRIVATE_KEY_PASSPHRASE }}
       run: |
         ver="$(make version)"
         make "${{ github.event.repository.name }}-$ver.tar.gz"
@@ -48,6 +46,10 @@ jobs:
         brew test "$FORMULA"
         brew bottle --json --root-url="https://github.com/${{ github.repository }}/releases/download/v$ver" "$FORMULA"
         for i in ${{ github.event.repository.name }}-*--*.bottle.*; do mv "$i" "${i/--/-}"; done
+    - name: Sign package
+      env:
+        GPG_PRIVATE_KEY_PASSPHRASE: ${{ secrets.PGP_PRIVATE_KEY_PASSPHRASE }}
+      run: |
         for i in ${{ github.event.repository.name }}*.bottle.tar.gz; do echo "$GPG_PRIVATE_KEY_PASSPHRASE" | gpg --batch --pinentry-mode=loopback --passphrase-fd=0 --detach-sign --no-armor "$i"; done
     - name: Lint package
       run: |
