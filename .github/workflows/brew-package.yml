@@ -46,7 +46,7 @@ jobs:
         brew install --build-bottle "$FORMULA"
         brew test "$FORMULA"
         brew bottle --json --root-url="https://github.com/${{ github.repository }}/releases/download/v$ver" "$FORMULA"
-        for i in ${{ github.event.repository.name }}--*.bottle.*; do mv "$i" "${{ github.event.repository.name }}-${i#${{ github.event.repository.name }}--}"; done
+        for i in ${{ github.event.repository.name }}-*--*.bottle.*; do mv "$i" "${i/--/-}"; done
     - name: Sign bottle
       env:
         GPG_PRIVATE_KEY_PASSPHRASE: ${{ secrets.PGP_PRIVATE_KEY_PASSPHRASE }}
